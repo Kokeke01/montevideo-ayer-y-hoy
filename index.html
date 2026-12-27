@@ -1277,7 +1277,7 @@ const IMP=new Set(["ciudadela", "independencia", "salvo", "solis", "cabildo", "c
 let lang='es',cambio=false,selC=null,selB=null,selL=null,tipo='',paseo=null;
 const est=f=>{const s=f.properties.b===selB;return{color:s?'#9c2a17':'#fdf4da',weight:s?4:1.5,fillColor:COL[f.properties.b],fillOpacity:map.getZoom()>=14.5?.78:.92}};
 const capa=L_.geoJSON(GEO,{style:est,onEachFeature:(f,y)=>y.on('click',e=>{toca(e)||verBarrio(f.properties.b)})}).addTo(map);
-const todo=capa.getBounds();
+const todo=capa.getBounds();{const of=map.fitBounds.bind(map),CORE=[-34.899,-56.172];const casa=o=>{map.invalidateSize({animate:false});const z=map.getBoundsZoom(todo,false,L_.point(16,80));return map.setView(CORE,Math.min(z+1,map.getMaxZoom()),o||{animate:false})};map.fitBounds=function(b,o){if(innerWidth<=820&&b===todo)return casa(o);return of(b,o)}}
 /* calles: trazado y nombres del callejero oficial. Cada una: [nombre, anteriores, nombre antiguo en el centro, altura desde, hasta] */
 const CA=CALLES.map(([n,k,m])=>({n:n&&n[0],a:n?n[1]:[],v:n?n[2]:0,h:n?[n[3],n[4]]:[0,0],k,t:m.map(a=>{let x=a[0]-5850000,y=a[1]-3460000;const o=[[x/1e5,y/1e5]];for(let i=2;i<a.length;i+=2){x+=a[i];y+=a[i+1];o.push([x/1e5,y/1e5])}const X=o.map(p=>p[0]),Y=o.map(p=>p[1]);o.bb=[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)];return o})}));
 const centro=x=>x>-58.3935,antes=(c,x)=>c.v&&centro(x)?[c.v]:c.a;
@@ -2120,4 +2120,38 @@ document.addEventListener('click',ev=>{if(ev.target.closest('[data-lang]'))setTi
 
 const abre=()=>{const h=location.hash.slice(1);if(by[h]&&h!==selL)verLugar(h)};abre();addEventListener('hashchange',abre);
 new ResizeObserver(()=>map.invalidateSize()).observe($('mapa'));
-}</script></body></html>
+}</script><style id="mapa2css">
+@media(max-width:820px){
+.mw{height:calc(100dvh - 150px)!important;min-height:480px!important;position:relative!important;top:auto!important}
+#ficha{scroll-margin-top:0!important;min-height:0!important}
+#pistas{bottom:46px!important;left:8px!important;right:8px;max-width:none!important;flex-direction:row!important;flex-wrap:wrap;gap:4px!important}
+#pistas .pista{font-size:12px!important;padding:4px 8px!important;line-height:1.25;border-radius:12px!important;opacity:.93}
+#pistas .pista:not(.subi){display:none}
+.mw.mov #pistas .pista:not(.subi){display:none}
+#bajar{position:absolute;z-index:460;left:50%;bottom:10px;transform:translateX(-50%);border:1px solid #6b401988;border-radius:18px;background:#f9efd6;color:#2e1c0c;font:600 13px Lora,Georgia,serif;padding:6px 14px;box-shadow:0 1px 5px #0006;cursor:pointer}
+}
+@media(min-width:821px){
+#app{grid-template-columns:minmax(0,1fr) 360px!important}
+#pistas .pista{font-size:13.5px!important;padding:6px 10px!important}
+#bajar{display:none}
+}
+</style><script>(function(){function go(){const mw=document.querySelector('.mw'),f=document.getElementById('ficha');if(!mw||!f||document.getElementById('bajar'))return;
+const b=document.createElement('button');b.id='bajar';b.type='button';
+const T={es:'▼ Ver la información',en:'▼ See the details',pt:'▼ Ver as informações'};
+const set=()=>{const l=(document.documentElement.lang||'es').slice(0,2);b.textContent=T[l]||T.es};set();
+new MutationObserver(set).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();f.scrollIntoView({behavior:'smooth',block:'start'})});
+['mousedown','touchstart','pointerdown','dblclick','wheel'].forEach(t=>b.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
+mw.appendChild(b);setTimeout(()=>{try{window.dispatchEvent(new Event('resize'))}catch(e){}},300)}
+if(document.readyState==='loading')addEventListener('DOMContentLoaded',go);else go();
+})()</script><style>#fil.fil2g{display:grid!important;grid-auto-flow:row;overflow-x:auto!important;scrollbar-width:thin}</style><script>(function(){
+function fil2Fit(){const f=document.getElementById('fil');if(!f)return;const bs=[...f.querySelectorAll('button')];if(!bs.length)return;
+f.classList.remove('fil2g');f.style.gridTemplateColumns='';bs.forEach(b=>{b.style.fontSize='';b.style.paddingLeft=b.style.paddingRight=''});
+if(getComputedStyle(f).flexWrap!=='wrap')return;
+const rows=()=>new Set(bs.map(b=>Math.round(b.offsetTop))).size;
+if(rows()<=2)return;
+for(let fs=14;fs>=11;fs-=0.5){const pd=Math.max(5,Math.round(fs*0.55));bs.forEach(b=>{b.style.fontSize=fs+'px';b.style.paddingLeft=b.style.paddingRight=pd+'px'});if(rows()<=2)return}
+f.classList.add('fil2g');f.style.gridTemplateColumns='repeat('+Math.ceil(bs.length/2)+',max-content)'}
+window.fil2Fit=fil2Fit;let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(fil2Fit,120)});
+const go=()=>{fil2Fit();const f=document.getElementById('fil');if(f)new MutationObserver(()=>{clearTimeout(t);t=setTimeout(fil2Fit,60)}).observe(f,{childList:true,subtree:true,characterData:true})};
+if(document.readyState==='loading')addEventListener('DOMContentLoaded',go);else go();addEventListener('load',fil2Fit);if(document.fonts)document.fonts.ready.then(fil2Fit)})()</script></body></html>
