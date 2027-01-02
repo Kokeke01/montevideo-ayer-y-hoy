@@ -2223,9 +2223,12 @@ if(document.readyState==='loading')addEventListener('DOMContentLoaded',go);else 
 let vidC=null;
 function abreVid(c){c=+c;if(!REG[c-1])return;vidC=c;const bx=document.getElementById('vidbox'),v=document.getElementById('vidv'),sb=document.getElementById('vids');
  document.getElementById('vidt').innerHTML='Región '+c+' · '+REG[c-1].n+'<small>'+REG[c-1].b+'</small>';
- const ok=()=>{const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;sb.hidden=false;v.play().catch(()=>{})})};
- v.onerror=()=>{if(v.src.includes('/videos/')){v.src='region-'+c+'.mp4';ok()}};
- v.src='videos/region-'+c+'.mp4';bx.hidden=false;sb.hidden=true;v.muted=false;ok()}
+ const mudo=()=>{v.muted=true;sb.hidden=false;const q=v.play();if(q&&q.catch)q.catch(()=>{})};
+ const ok=()=>{const q=v.play();if(q&&q.catch)q.catch(er=>{if(er&&er.name==='AbortError')return;mudo()})};
+ v.onerror=()=>{if(!v.src.includes('/videos/')){v.src='videos/region-'+c+'.mp4';ok()}};
+ v.oncanplay=()=>{if(v.paused&&!bx.hidden)ok()};
+ setTimeout(()=>{if(v.paused&&!bx.hidden)mudo()},2500);
+ v.src='region-'+c+'.mp4';bx.hidden=false;sb.hidden=true;v.muted=false;ok()}
 function cierraVid(){const v=document.getElementById('vidv');v.pause();v.removeAttribute('src');v.load();document.getElementById('vidbox').hidden=true}
 document.getElementById('vidx').onclick=cierraVid;
 document.getElementById('vids').onclick=()=>{const v=document.getElementById('vidv');v.muted=false;v.volume=1;v.play().catch(()=>{});document.getElementById('vids').hidden=true};
