@@ -2233,9 +2233,12 @@ function cierraVid(){const v=document.getElementById('vidv');v.pause();v.removeA
 document.getElementById('vidx').onclick=cierraVid;
 document.getElementById('vids').onclick=()=>{const v=document.getElementById('vidv');v.muted=false;v.volume=1;v.play().catch(()=>{});document.getElementById('vids').hidden=true};
 document.getElementById('vidm').onclick=()=>{const c=vidC;cierraVid();try{verRegion(c)}catch(e){}};
-document.getElementById('vido').onclick=()=>{let o;do{o=1+(Math.random()*REG.length|0)}while(o===vidC);abreVid(o)};
+function proxVid(todos,clave,evita){let b=[];try{b=JSON.parse(localStorage.getItem(clave)||'[]')}catch(e){}
+ b=b.filter(x=>todos.includes(x));if(!b.length){b=todos.slice();for(let i=b.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}if(b.length>1&&b[0]===evita)b.push(b.shift())}
+ const n=b.shift();try{localStorage.setItem(clave,JSON.stringify(b))}catch(e){}return n}
+document.getElementById('vido').onclick=()=>abreVid(proxVid(REG.map((_,i)=>i+1),'mvdVids',vidC));
 document.getElementById('vidv').addEventListener('volumechange',e=>{if(!e.target.muted)document.getElementById('vids').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('vidbox').hidden)cierraVid()});
-setTimeout(()=>abreVid(1+(Math.random()*REG.length|0)),900);
+setTimeout(()=>abreVid(proxVid(REG.map((_,i)=>i+1),'mvdVids',null)),900);
 </script>
 </body></html>
